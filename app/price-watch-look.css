@@ -1,0 +1,1046 @@
+/*
+ * Price Watch's own look: a quiet data desk.
+ *
+ * A light grey ground ruled with a fine square grid. On it, one graphite
+ * instrument panel (the desk) shows the price as one large monospaced figure
+ * and the stored records as a cyan line. Everything else is a pale slip with
+ * small corners and hairlines. Marks are small squares; the one accent is
+ * cyan, used as a mark and a line, never as a fill behind long words.
+ *
+ * Plain CSS: `globals.css` imports it after the kit's own sheets, and nothing
+ * here asks Tailwind for anything.
+ *
+ * Every colour, corner, shadow and typeface comes from the look's names in
+ * `app/tokens.css` and `app/fonts.css` (AGENTS.md rule 6):
+ * - Colours are the names, or a mix of two names (`color-mix`), or a name made
+ *   see-through. No colour is written out, and no name is redefined.
+ * - The desk is the look's side surface: `--sidebar` behind, with
+ *   `--sidebar-foreground` words on it, `--sidebar-primary` as its mark (and,
+ *   with `--sidebar-primary-foreground`, the "Example" label),
+ *   `--sidebar-accent` with `--sidebar-accent-foreground` for a raised part,
+ *   and `--sidebar-border` and `--sidebar-ring` for its edges. Quieter words
+ *   on the desk are `--sidebar-foreground` mixed 72% into `--sidebar`.
+ * - Words keep their pairs everywhere else: `--foreground` and
+ *   `--muted-foreground` on the page and the slips, `--accent-foreground` on
+ *   `--accent`. `--chart-1` is a mark only.
+ * - Corners are `var(--radius)`. The one shadow is the look's own,
+ *   `var(--shadow)`. Edges are borders and outlines.
+ * - Monospaced words use `var(--font-display)` at `var(--display-weight)`, the
+ *   one weight that face ships with. Sentences use `var(--font-body)`.
+ *
+ * No `text-transform`: Turkish casing breaks under it.
+ *
+ * The rules act only inside the `watch-page` class on the page's `<main>`.
+ * Unlayered on purpose: only a rule outside the layers wins over a kit utility.
+ */
+
+/* ---------- This look's own names, all read from the look's names ---------- */
+
+html:root {
+  /* One square of the grid. The widths below are whole squares, so the desk and the slips sit on the grid's lines. */
+  --watch-square: 1.5rem;
+  --watch-grid: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --watch-edge: color-mix(in oklab, var(--foreground) 24%, var(--background));
+  --desk-grid: color-mix(in oklab, var(--sidebar-foreground) 6%, transparent);
+  --desk-quiet: color-mix(in oklab, var(--sidebar-foreground) 72%, var(--sidebar));
+  --desk-faint: color-mix(in oklab, var(--sidebar-foreground) 34%, var(--sidebar));
+  --desk-glow: color-mix(in oklab, var(--sidebar-primary) 24%, transparent);
+  --desk-press: color-mix(in oklab, var(--sidebar-accent) 82%, var(--sidebar-foreground));
+}
+
+/* ---------- The page ---------- */
+
+/*
+ * A monospaced face gives a space a whole letter's width, which reads as two
+ * spaces in a heading. Its headings and labels take a fifth of it back.
+ */
+.watch-title,
+.watch-how-head > h2,
+.watch-steps h3,
+.watch-slip [data-slot="card-title"] h2,
+.watch-record-title,
+.watch-page [data-slot="badge"] {
+  word-spacing: -0.2em;
+}
+
+.watch-page {
+  min-height: 100dvh;
+  background-color: var(--background);
+  background-image:
+    linear-gradient(var(--watch-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--watch-grid) 1px, transparent 1px);
+  background-position: calc(50% + var(--watch-square) / 2) 0;
+  background-size: var(--watch-square) var(--watch-square);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+/* The page's own shape: 50 squares of content, centred, with a gutter each side. */
+.watch-shell {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--watch-square) * 1.5);
+  margin: 0 auto;
+  max-width: calc(var(--watch-square) * 50 + 4rem);
+  padding: 1rem 2rem 4rem;
+}
+
+.watch-page a {
+  text-decoration-color: var(--chart-1);
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.watch-page a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* A label ("Stellar test network", "Example") has the look's small corner, like every other shape here. */
+.watch-page [data-slot="badge"] {
+  border-radius: var(--radius);
+}
+
+/* A link's focus mark is the look's ring at full strength: 3 to 1 or more on the page and on a slip, in both halves. */
+.watch-page a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ---------- The opening ---------- */
+
+.watch-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+/* The status line: where the app runs, and that its price is for learning. */
+.watch-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  align-self: stretch;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--watch-edge);
+}
+
+.watch-status [data-slot="badge"] {
+  border-color: var(--watch-edge);
+  background: var(--card);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+
+.watch-caution {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.watch-caution::before {
+  content: "";
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--chart-1);
+}
+
+.watch-title {
+  font-size: clamp(2.125rem, 1.5rem + 2.4vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* The mark after the name: a cursor's underscore, standing still. */
+.watch-title::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.09em;
+  margin-left: 0.14em;
+  background: var(--chart-1);
+}
+
+.watch-lead {
+  margin: 0;
+  max-width: 40rem;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ---------- The working part ---------- */
+
+/*
+ * One column on a phone: the desk, then what to do and the wallet, then the
+ * list. From 64rem, twelve: the desk and the list on eight, the guide and the
+ * wallet on four down the whole height.
+ */
+.watch-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--watch-square);
+}
+
+.watch-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--watch-square);
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .watch-work {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .watch-work > .desk {
+    grid-column: 1 / span 8;
+    grid-row: 1;
+  }
+
+  .watch-work > .watch-side {
+    grid-column: 9 / span 4;
+    grid-row: 1 / span 2;
+  }
+
+  .watch-work > .watch-records {
+    grid-column: 1 / span 8;
+    grid-row: 2;
+  }
+
+  /* With no chart to draw, the desk keeps an instrument's height: its empty grid waits. */
+  .watch-work > .desk {
+    min-height: 27rem;
+  }
+}
+
+/*
+ * Beside a long list the wallet slip stays in view, so "Record the price now"
+ * never leaves the screen. Not while the guide is shown (it is too tall to
+ * stay), and not in a short window, where the slip itself may not fit.
+ */
+@media (min-width: 64rem) and (min-height: 44rem) {
+  .watch-work > .watch-side:not(:has(.watch-guide)) {
+    position: sticky;
+    top: var(--watch-square);
+  }
+}
+
+/* ---------- The desk: the look's side surface ---------- */
+
+.desk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: var(--watch-square);
+  border: 1px solid var(--sidebar-border);
+  border-radius: var(--radius);
+  background-color: var(--sidebar);
+  background-image:
+    linear-gradient(var(--desk-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--desk-grid) 1px, transparent 1px);
+  background-position: -1px -1px;
+  background-size: var(--watch-square) var(--watch-square);
+  box-shadow: var(--shadow);
+  color: var(--sidebar-foreground);
+}
+
+/* The desk's tab: a short cyan bar on its top edge. */
+.desk::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: calc(var(--watch-square) * 2);
+  height: 3px;
+  background: var(--sidebar-primary);
+}
+
+.desk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  min-height: 1.75rem;
+}
+
+/* The desk's two labels are in the reading face: at label size the monospaced face's bold M and W close up ("XLM"). */
+.desk-title,
+.desk-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  color: var(--desk-quiet);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+/*
+ * The mark beside the title follows what the desk shows (`data-desk`): open
+ * for the example, filled for a real price, pulsing while the price is read,
+ * grey when there is no price.
+ */
+.desk-dot {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid var(--sidebar-primary);
+}
+
+.desk[data-desk="price"] .desk-dot,
+.desk[data-desk="reading"] .desk-dot {
+  background: var(--sidebar-primary);
+  outline: 3px solid var(--desk-glow);
+}
+
+.desk[data-desk="reading"] .desk-dot {
+  animation: desk-reading 0.9s ease-in-out infinite alternate;
+}
+
+.desk[data-desk="problem"] .desk-dot {
+  border-color: var(--desk-faint);
+}
+
+@keyframes desk-reading {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk[data-desk="reading"] .desk-dot {
+    animation: none;
+  }
+}
+
+/* "Example" on the desk: the desk's mark as a small label, with the mark's own pair for its words. */
+.desk [data-slot="badge"] {
+  background: var(--sidebar-primary);
+  color: var(--sidebar-primary-foreground);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+
+.desk-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.desk-figure-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+
+/* The figure. Its size is shared with the dashes that hold its place. */
+.desk-number,
+.desk-blank {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(3rem, 1.9rem + 7.6vw, 6rem);
+  line-height: 0.95;
+}
+
+.desk-number {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.desk-unit {
+  color: var(--desk-quiet);
+  font-size: 1rem;
+}
+
+/* Where there is no figure: eight dashes, one for each place of a price. */
+.desk-blank {
+  display: block;
+  width: min(100%, 4.53em);
+  height: 0.95em;
+  background: repeating-linear-gradient(90deg, var(--desk-faint) 0 0.42em, transparent 0.42em 0.567em) left center / 100% 0.07em
+    no-repeat;
+}
+
+.desk-when {
+  margin: 0;
+  text-wrap: pretty;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.desk-quiet {
+  margin: 0;
+  color: var(--desk-quiet);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* A fault said on the desk: a raised part with the desk's mark on its edge, and the fault mark before its words. */
+.desk-problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: 36rem;
+  margin: 0;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--sidebar-border);
+  border-left: 3px solid var(--sidebar-primary);
+  border-radius: var(--radius);
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.desk-caution {
+  margin: 0;
+  color: var(--desk-quiet);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.desk-records {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--sidebar-border);
+}
+
+/* The chart's place while there is nothing to draw: a dashed plot with the words in it. */
+.desk-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 9rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px dashed var(--sidebar-border);
+  border-radius: var(--radius);
+  background: var(--sidebar);
+  color: var(--desk-quiet);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.desk-note {
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--sidebar-border);
+  color: var(--desk-quiet);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* The desk's own button: the raised part's pair, and the desk's ring. */
+.desk [data-slot="button"] {
+  border-color: var(--sidebar-border);
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+}
+
+.desk [data-slot="button"]:hover:not(:disabled) {
+  background: var(--desk-press);
+}
+
+.desk [data-slot="button"]:focus-visible {
+  outline: 2px solid var(--sidebar-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- The chart on the desk ---------- */
+
+.desk-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.desk-axis {
+  margin: 0;
+  color: var(--desk-quiet);
+  font-size: 0.75rem;
+}
+
+.desk-axis-time {
+  text-align: center;
+}
+
+/* The first and the last mark's day and time, under the chart's own width. */
+.desk-ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0 16px 0 80px;
+  color: var(--desk-quiet);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-chart {
+  width: 100%;
+  height: 12rem;
+  aspect-ratio: auto;
+}
+
+/* The values on the price axis: the chart piece writes them as text in the drawing, so their colour is a fill. */
+.desk .desk-chart .recharts-cartesian-axis-tick-value {
+  fill: var(--desk-quiet);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 0.6875rem;
+}
+
+.desk .desk-chart .recharts-cartesian-grid line {
+  stroke: var(--sidebar-border);
+}
+
+/* The box under the pointer: the look's popover pair, so its words never take the desk's pale colour. */
+.desk .desk-tip {
+  border-color: var(--sidebar-border);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- The slips beside and under the desk ---------- */
+
+.watch-slip {
+  min-width: 0;
+  border: 1px solid var(--watch-edge);
+  box-shadow: var(--shadow);
+}
+
+.watch-slip [data-slot="card-header"] {
+  gap: 0.35rem;
+}
+
+.watch-slip [data-slot="card-title"] h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.watch-slip [data-slot="card-description"] {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.watch-slip-note {
+  margin: 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* A condition that is not a fault: a tint with a mark on its edge, words in the tint's own pair. */
+.watch-notice {
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border-left: 3px solid var(--chart-1);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* The guide's steps: a number in a small square, then the step. */
+.watch-guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: guide-step;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.watch-guide-steps > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  padding-left: 2.1rem;
+  counter-increment: guide-step;
+}
+
+.watch-guide-steps > li::before {
+  content: counter(guide-step);
+  position: absolute;
+  top: 0.05rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+/* The address to copy: the whole of it, broken over two or three lines, never cut. */
+.watch-address {
+  min-height: 0;
+  padding: 0.5rem 0.65rem;
+  background: var(--muted);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  word-break: break-all;
+  resize: none;
+}
+
+/*
+ * A fault on a slip: the fault mark, then the words, both in the fault's
+ * colour. The mark is the same on the desk, in the desk's own ink.
+ */
+.watch-fault {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.watch-fault-mark {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+}
+
+/* A connected wallet's address and test XLM: a small graphite readout, like the desk's figures. */
+.watch-readout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.45rem 1.25rem;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--sidebar-border);
+  border-radius: var(--radius);
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  font-size: 0.8125rem;
+}
+
+.watch-readout dt {
+  color: var(--desk-quiet);
+}
+
+.watch-readout dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/*
+ * A wallet's short address is letters, not a figure: it stays in the reading
+ * face, here and in the list. In the monospaced face the three dots of a
+ * shortened address close up into one low line at this size.
+ */
+.watch-readout .watch-readout-address {
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* A value that could not be read: a dash holds its place, as on the desk. */
+.watch-readout dd:empty::before {
+  content: "\2014";
+  color: var(--desk-faint);
+}
+
+/* A readout inside a column of left-set parts still takes the slip's whole width. */
+.watch-slip .watch-readout {
+  align-self: stretch;
+}
+
+.watch-readout-quiet {
+  color: var(--desk-quiet);
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+
+.watch-record {
+  align-self: stretch;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.watch-record-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+/*
+ * How a press ended: a mark, then the words with their second line and their
+ * link under them on one edge. A record that went through, and free test XLM
+ * that arrived, get the look's check mark; a fault gets the fault mark and the
+ * fault's colour; an ordinary end (the person said no) gets no mark.
+ */
+.watch-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.watch-outcome-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.watch-outcome-words > p {
+  margin: 0;
+}
+
+.watch-outcome-mark {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+  color: var(--chart-1);
+}
+
+.watch-outcome-fault > .watch-fault-mark,
+.watch-outcome-fault [role="alert"] {
+  color: var(--destructive);
+}
+
+.watch-outcome-more {
+  color: var(--muted-foreground);
+}
+
+/*
+ * The slip's one filled button is the one thing to do here ("Connect your
+ * wallet", "Get test XLM", "Record the price now"), so it is larger than the
+ * outlined ones. `bg-primary` is the class the kit gives its filled button.
+ */
+.watch-wallet [data-slot="button"].bg-primary {
+  min-width: 12rem;
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+}
+
+/* ---------- The stored records ---------- */
+
+/* The tally: one cell for each place the contract keeps, filled where a record is. */
+.watch-tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.watch-tally-cells {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  flex: 1 1 14rem;
+  max-width: 27rem;
+  height: 0.75rem;
+}
+
+.watch-tally-cells > span {
+  border: 1px solid var(--input);
+  background: var(--muted);
+}
+
+.watch-tally-cells > .on {
+  border-color: var(--chart-1);
+  background: var(--chart-1);
+}
+
+.watch-tally-words {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-table [data-slot="table-head"] {
+  height: auto;
+  padding-block: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 400;
+  vertical-align: bottom;
+}
+
+.watch-table [data-slot="table-cell"] {
+  padding-block: 0.6rem;
+}
+
+.watch-number {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+
+/*
+ * A narrow screen: each record stacks into four lines, one for each value,
+ * with its column's name before it (`data-label`) and the value at the right
+ * edge, like the wallet's readout. The heading line is out of sight there and
+ * stays for a screen reader only, so the names in the lines are what a person
+ * reads. A name too long for its line sends its value to the next line.
+ */
+@media (max-width: 40rem) {
+  .watch-table [data-slot="table-header"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .watch-table [data-slot="table-body"] > tr {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.8rem 0;
+  }
+
+  .watch-table [data-slot="table-body"] > tr > td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0 1rem;
+    padding: 0;
+    font-size: 0.8125rem;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .watch-table td[data-label]::before {
+    content: attr(data-label);
+    margin-right: auto;
+    color: var(--muted-foreground);
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 0.8125rem;
+    text-align: left;
+  }
+
+  .watch-table td.watch-number {
+    font-size: 0.875rem;
+  }
+}
+
+/* ---------- How it works ---------- */
+
+.watch-how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--watch-square);
+  padding-top: calc(var(--watch-square) * 1.5);
+  border-top: 1px solid var(--watch-edge);
+}
+
+.watch-how-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.watch-how-head > h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.watch-intro {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* The three steps, as lines of a parts list: a number, the step's name, its words. */
+.watch-steps {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--watch-edge);
+  list-style: none;
+  counter-reset: watch-step;
+}
+
+.watch-steps > li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.3rem 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--watch-edge);
+  counter-increment: watch-step;
+}
+
+/* Each step's number, with a small mark beside it. */
+.watch-steps > li::before {
+  content: counter(watch-step, decimal-leading-zero);
+  grid-row: 1 / span 2;
+  align-self: start;
+  padding-left: 0.85rem;
+  background: linear-gradient(var(--chart-1), var(--chart-1)) left 0.5em / 0.4rem 0.4rem no-repeat;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.watch-steps h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+.watch-steps p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+@media (min-width: 48rem) {
+  .watch-steps > li {
+    grid-template-columns: 2.75rem minmax(0, 15rem) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.3rem 1.5rem;
+  }
+
+  .watch-steps > li::before {
+    grid-row: auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  .watch-how {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .watch-how-head {
+    grid-column: 1 / span 4;
+  }
+
+  .watch-steps {
+    grid-column: 5 / span 8;
+  }
+}
+
+.watch-foot {
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--watch-edge);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+/* ---------- A phone ---------- */
+
+@media (max-width: 40rem) {
+  .watch-shell {
+    gap: 1.75rem;
+    padding: 1rem 1rem 3rem;
+  }
+
+  .watch-status {
+    margin-bottom: 0.6rem;
+  }
+
+  .desk {
+    padding: 1.1rem;
+  }
+
+  .desk-chart {
+    height: 11rem;
+  }
+
+  .desk-ends {
+    padding: 0;
+  }
+
+  /* Room for a finger: every button, and a link that stands alone on its line. */
+  .watch-page [data-slot="button"] {
+    min-height: 2.75rem;
+  }
+
+  .watch-wallet a {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+
+  /* The slip's one filled button takes the slip's width when it stands alone on its row (and its own wrapper with it). */
+  .watch-wallet .flex-col > [data-slot="button"].bg-primary,
+  .watch-wallet .flex-col:has(> [data-slot="button"].bg-primary) {
+    align-self: stretch;
+  }
+}
